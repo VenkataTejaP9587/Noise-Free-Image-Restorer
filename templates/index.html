@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noise-Free Image Restorer - HD Quality Image Enhancement</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            
+            /* Enhanced button hover effects */
+            .btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 35px rgba(0,0,0,0.2) !important;
+            }
+            
+            /* Folder section hover effects */
+            .folder-upload-section:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 25px 50px rgba(102, 126, 234, 0.4) !important;
+            }
+            
+            /* Input focus effects */
+            #folder-path:focus {
+                outline: none;
+                border-color: #667eea !important;
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2) !important;
+                transform: scale(1.02);
+            }
+            
+            /* Image browser animations */
+            #image-browser {
+                animation: slideInUp 0.5s ease-out;
+            }
+            
+            @keyframes slideInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            /* Counter animation */
+            #image-counter {
+                animation: pulse 2s infinite;
+            }
+            
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            margin-bottom: 25px;
+        }
+
+        .upload-area:hover {
+            border-color: #5a67d8;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            border-color: #4c51bf;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #2d3748;
+        }
+
+        .upload-subtext {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .controls {
+            margin: 25px 0;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .slider-value {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .image-container {
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #f7fafc;
+            position: relative;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .image-placeholder {
+            color: #a0aec0;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .stats-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1rem;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid #667eea;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .method-selector {
+            margin-bottom: 20px;
+        }
+
+        .method-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .method-option {
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .method-option:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .method-option.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .checkbox-label {
+            font-size: 0.9rem;
+            color: #4a5568;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .image-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .comparison-label {
+            text-align: center;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-magic"></i> Noise-Free Image Restorer</h1>
+            <p>Transform noisy images into crystal-clear HD quality photos with advanced AI-powered processing</p>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h2><i class="fas fa-upload"></i> Upload Image</h2>
+                
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <p class="upload-text">Drag & drop your image here</p>
+                    <p class="upload-subtext">or</p>
+                    <p class="upload-text">Click to browse files</p>
+                    <p class="upload-subtext">Supports: JPG, PNG, WEBP, TIFF (Max 16MB)</p>
+                    <input type="file" id="file-input" accept="image/*">
+                </div>
+
+                <div class="method-selector">
+                    <label class="control-label">Denoising Method</label>
+                    <div class="method-options">
+                        <div class="method-option active" data-method="nlm">NLM</div>
+                        <div class="method-option" data-method="advanced">Advanced</div>
+                        <div class="method-option" data-method="bilateral">Bilateral</div>
+                        <div class="method-option" data-method="median">Median</div>
+                        <div class="method-option" data-method="gaussian">Gaussian</div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label class="control-label">
+                            Noise Reduction
+                            <span class="slider-value" id="noise-value">5</span>
+                        </label>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="noise-level">
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label">
+                            Sharpness
+                            <span class="slider-value" id="sharpness-value">5</span>
+                        </label>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="sharpness-level">
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label">
+                            Contrast
+                            <span class="slider-value" id="contrast-value">5</span>
+                        </label>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="contrast-level">
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label">
+                            Brightness
+                            <span class="slider-value" id="brightness-value">5</span>
+                        </label>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="brightness-level">
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label">
+                            Saturation
+                            <span class="slider-value" id="saturation-value">5</span>
+                        </label>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="saturation-level">
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="color-correction" class="checkbox">
+                        <label for="color-correction" class="checkbox-label">Auto Color Correction</label>
+                    </div>
+                </div>
+
+                <button class="btn" id="process-btn" disabled>
+                    <i class="fas fa-cogs"></i> Process Image
+                </button>
+
+                <div class="loading" id="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Processing your image with advanced algorithms...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Folder Browser Section -->
+            <div class="card" style="margin-bottom: 20px;">
+                <h2><i class="fas fa-images"></i> Browse Folder Images</h2>
+                
+                <div class="folder-upload-section" style="background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 20px; padding: 25px; margin: 20px 0; box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);">
+                    <h3 style="margin: 0 0 20px 0; color: white; text-align: center; font-size: 1.3em; font-weight: 700;">
+                        <i class="fas fa-images" style="margin-right: 10px;"></i>Browse Folder Images
+                    </h3>
+                    
+                    <div class="folder-input-group" style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; backdrop-filter: blur(10px);">
+                        <div style="position: relative; margin-bottom: 15px;">
+                            <i class="fas fa-folder" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #667eea; z-index: 1;"></i>
+                            <input type="text" id="folder-path" placeholder="Enter folder path (e.g., C:\Users\YourName\Pictures or /home/user/images)" 
+                                   style="width: 100%; padding: 15px 15px 15px 45px; border: 2px solid rgba(255,255,255,0.3); border-radius: 12px; background: rgba(255,255,255,0.9); font-size: 14px; transition: all 0.3s ease;">
+                        </div>
+                        <button class="btn" id="browse-folder-btn" style="width: 100%; background: linear-gradient(135deg, #48bb78, #38a169); border: none; padding: 15px; border-radius: 12px; font-weight: 600; font-size: 16px; transition: all 0.3s ease; box-shadow: 0 8px 25px rgba(72, 187, 120, 0.3);">
+                            <i class="fas fa-folder-open" style="margin-right: 8px;"></i> Browse Folder
+                        </button>
+                    </div>
+                    
+                    <div id="folder-info" style="margin-top: 20px; padding: 20px; background: rgba(255,255,255,0.15); border-radius: 15px; display: none; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);">
+                        <p id="folder-details" style="color: white; margin: 0; text-align: center; font-weight: 500;"></p>
+                    </div>
+                    
+                    <!-- Image Browser Controls -->
+                    <div id="image-browser" style="display: none; margin-top: 25px; background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);">
+                        <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                            <button class="btn" id="prev-image-btn" style="flex: 1; background: linear-gradient(135deg, #ff6b6b, #ee5a52); border: none; padding: 12px; border-radius: 10px; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 6px 20px rgba(255, 107, 107, 0.3);">
+                                <i class="fas fa-chevron-left" style="margin-right: 8px;"></i> Previous
+                            </button>
+                            <button class="btn" id="next-image-btn" style="flex: 1; background: linear-gradient(135deg, #4ecdc4, #44a08d); border: none; padding: 12px; border-radius: 10px; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 6px 20px rgba(78, 205, 196, 0.3);">
+                                Next <i class="fas fa-chevron-right" style="margin-left: 8px;"></i>
+                            </button>
+                        </div>
+                        
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <span id="image-counter" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 10px 20px; border-radius: 25px; font-weight: 700; font-size: 14px; box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); display: inline-block;"></span>
+                        </div>
+                        
+                        <div style="display: flex; gap: 15px;">
+                            <button class="btn" id="process-current-btn" style="flex: 1; background: linear-gradient(135deg, #f093fb, #f5576c); border: none; padding: 15px; border-radius: 12px; font-weight: 700; font-size: 16px; transition: all 0.3s ease; box-shadow: 0 8px 25px rgba(240, 147, 251, 0.4);">
+                                <i class="fas fa-magic" style="margin-right: 8px;"></i> Restore This Image
+                            </button>
+                            <button class="btn" id="process-folder-btn" style="flex: 1; background: linear-gradient(135deg, #ffecd2, #fcb69f); border: none; padding: 15px; border-radius: 12px; font-weight: 700; font-size: 16px; transition: all 0.3s ease; box-shadow: 0 8px 25px rgba(255, 236, 210, 0.4); color: #333;">
+                                <i class="fas fa-cogs" style="margin-right: 8px;"></i> Process All Images
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-image"></i> Results</h2>
+                
+                <div class="image-comparison">
+                    <div>
+                        <div class="comparison-label">Original</div>
+                        <div class="image-container">
+                            <div class="image-placeholder" id="original-placeholder">
+                                <i class="fas fa-image" style="font-size: 3rem; margin-bottom: 10px; display: block;"></i>
+                                Upload an image to see original
+                            </div>
+                            <img id="original-img" style="display: none;" alt="Original image">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="comparison-label">Restored</div>
+                        <div class="image-container">
+                            <div class="image-placeholder" id="restored-placeholder">
+                                <i class="fas fa-magic" style="font-size: 3rem; margin-bottom: 10px; display: block;"></i>
+                                Process image to see result
+                            </div>
+                            <img id="restored-img" style="display: none;" alt="Restored image">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <h3 class="stats-title">Processing Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Noise Reduction</span>
+                            <span class="stat-value" id="stat-noise">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">PSNR</span>
+                            <span class="stat-value" id="stat-psnr">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Processing Time</span>
+                            <span class="stat-value" id="stat-time">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Quality Score</span>
+                            <span class="stat-value" id="stat-quality">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" id="download-btn" disabled>
+                    <i class="fas fa-download"></i> Download HD Image
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        Image successfully processed and enhanced!
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const fileInput = document.getElementById('file-input');
+            const uploadArea = document.getElementById('upload-area');
+            const processBtn = document.getElementById('process-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const originalImg = document.getElementById('original-img');
+            const restoredImg = document.getElementById('restored-img');
+            const originalPlaceholder = document.getElementById('original-placeholder');
+            const restoredPlaceholder = document.getElementById('restored-placeholder');
+            const loading = document.getElementById('loading');
+            const notification = document.getElementById('notification');
+            const progressFill = document.getElementById('progress-fill');
+            
+            // Sliders
+            const sliders = {
+                noise: document.getElementById('noise-level'),
+                sharpness: document.getElementById('sharpness-level'),
+                contrast: document.getElementById('contrast-level'),
+                brightness: document.getElementById('brightness-level'),
+                saturation: document.getElementById('saturation-level')
+            };
+            
+            // Values
+            const values = {
+                noise: document.getElementById('noise-value'),
+                sharpness: document.getElementById('sharpness-value'),
+                contrast: document.getElementById('contrast-value'),
+                brightness: document.getElementById('brightness-value'),
+                saturation: document.getElementById('saturation-value')
+            };
+            
+            // Stats
+            const stats = {
+                noise: document.getElementById('stat-noise'),
+                psnr: document.getElementById('stat-psnr'),
+                time: document.getElementById('stat-time'),
+                quality: document.getElementById('stat-quality')
+            };
+            
+            // Method selector
+            const methodOptions = document.querySelectorAll('.method-option');
+            let selectedMethod = 'nlm';
+            
+            // State
+            let uploadedImage = null;
+            let processedImageData = null;
+            let selectedFolderPath = null;
+            let currentImageIndex = 0;
+            let totalImages = 0;
+            
+            // Update slider values
+            Object.keys(sliders).forEach(key => {
+                sliders[key].addEventListener('input', function() {
+                    values[key].textContent = this.value;
+                });
+            });
+            
+            // Method selection
+            methodOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    methodOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedMethod = this.dataset.method;
+                });
+            });
+            
+            // Upload area click handler
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // Drag and drop handlers
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileSelect(e.dataTransfer.files[0]);
+                }
+            });
+            
+            // File input change handler
+            fileInput.addEventListener('change', function() {
+                if (fileInput.files.length) {
+                    handleFileSelect(fileInput.files[0]);
+                }
+            });
+            
+            // Process button click handler
+            processBtn.addEventListener('click', function() {
+                if (!uploadedImage) return;
+                
+                processImage();
+            });
+            
+            // Download button click handler
+            downloadBtn.addEventListener('click', function() {
+                if (!processedImageData) return;
+                
+                const link = document.createElement('a');
+                link.download = 'restored-image-hd.png';
+                link.href = processedImageData;
+                link.click();
+            });
+            
+            // Handle file selection
+            function handleFileSelect(file) {
+                if (!file.type.match('image.*')) {
+                    showNotification('Please select an image file.', 'error');
+                    return;
+                }
+                
+                if (file.size > 16 * 1024 * 1024) {
+                    showNotification('File size exceeds 16MB. Please choose a smaller image.', 'error');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    uploadedImage = e.target.result;
+                    originalImg.src = e.target.result;
+                    originalImg.style.display = 'block';
+                    originalPlaceholder.style.display = 'none';
+                    processBtn.disabled = false;
+                    
+                    // Reset restored image and stats
+                    restoredImg.style.display = 'none';
+                    restoredPlaceholder.style.display = 'block';
+                    downloadBtn.disabled = true;
+                    processedImageData = null;
+                    
+                    Object.values(stats).forEach(stat => stat.textContent = '-');
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            // Process the image
+            async function processImage() {
+                if (!uploadedImage) return;
+                
+                // Show loading state
+                loading.style.display = 'block';
+                processBtn.disabled = true;
+                
+                // Simulate progress
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress > 90) progress = 90;
+                    progressFill.style.width = progress + '%';
+                }, 200);
+                
+                try {
+                    const settings = {
+                        denoise_method: selectedMethod,
+                        noise_level: parseInt(sliders.noise.value),
+                        sharpness: parseInt(sliders.sharpness.value),
+                        contrast: parseInt(sliders.contrast.value),
+                        brightness: parseInt(sliders.brightness.value),
+                        saturation: parseInt(sliders.saturation.value),
+                        color_correction: document.getElementById('color-correction').checked
+                    };
+                    
+                    const response = await fetch('/process', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            image: uploadedImage,
+                            settings: settings
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        // Update progress to 100%
+                        clearInterval(progressInterval);
+                        progressFill.style.width = '100%';
+                        
+                        // Show result
+                        processedImageData = result.processed_image;
+                        restoredImg.src = result.processed_image;
+                        restoredImg.style.display = 'block';
+                        restoredPlaceholder.style.display = 'none';
+                        
+                        // Update stats
+                        stats.noise.textContent = result.stats.noise_reduction + '%';
+                        stats.psnr.textContent = result.stats.psnr + ' dB';
+                        stats.time.textContent = result.stats.processing_time + 's';
+                        stats.quality.textContent = Math.round(result.stats.noise_reduction * 0.8 + result.stats.psnr * 0.2) + '/100';
+                        
+                        // Enable download
+                        downloadBtn.disabled = false;
+                        
+                        // Show notification
+                        showNotification('Image successfully processed and enhanced!');
+                    } else {
+                        throw new Error(result.error || 'Processing failed');
+                    }
+                } catch (error) {
+                    console.error('Processing error:', error);
+                    showNotification('Error processing image: ' + error.message, 'error');
+                } finally {
+                    // Hide loading state
+                    setTimeout(() => {
+                        loading.style.display = 'none';
+                        processBtn.disabled = false;
+                        progressFill.style.width = '0%';
+                    }, 500);
+                }
+            }
+            
+            // Show notification
+            function showNotification(message, type = 'success') {
+                notification.textContent = message;
+                notification.className = `notification ${type}`;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 4000);
+            }
+            
+            // Browse folder button
+            document.getElementById('browse-folder-btn').addEventListener('click', function() {
+                const folderPath = document.getElementById('folder-path').value.trim();
+                if (folderPath) {
+                    checkFolderImages(folderPath);
+                } else {
+                    showNotification('Please enter a folder path first', 'error');
+                }
+            });
+            
+            // Process folder button
+            document.getElementById('process-folder-btn').addEventListener('click', function() {
+                if (selectedFolderPath) {
+                    processFolderImages(selectedFolderPath);
+                } else {
+                    showNotification('Please select a folder first', 'error');
+                }
+            });
+            
+            // Image browser controls
+            document.getElementById('prev-image-btn').addEventListener('click', function() {
+                if (currentImageIndex > 0 && selectedFolderPath) {
+                    currentImageIndex--;
+                    loadFolderImage(currentImageIndex);
+                }
+            });
+            
+            document.getElementById('next-image-btn').addEventListener('click', function() {
+                if (currentImageIndex < totalImages - 1 && selectedFolderPath) {
+                    currentImageIndex++;
+                    loadFolderImage(currentImageIndex);
+                }
+            });
+            
+            // Process current image button
+            document.getElementById('process-current-btn').addEventListener('click', function() {
+                if (selectedFolderPath) {
+                    loadFolderImage(currentImageIndex, true); // Load and process
+                } else {
+                    showNotification('Please select a folder first', 'error');
+                }
+            });
+            
+            // Check folder images
+            async function checkFolderImages(folderPath) {
+                try {
+                    showNotification('Checking folder...', 'success');
+                    
+                    // Validate folder path format
+                    if (!folderPath || folderPath.trim() === '') {
+                        showNotification('Please enter a valid folder path', 'error');
+                        return;
+                    }
+                    
+                    const response = await fetch('/get_folder_images', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            folder_path: folderPath
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        selectedFolderPath = folderPath;
+                        totalImages = data.total_images;
+                        currentImageIndex = 0;
+                        
+                        // Show folder info
+                        const folderInfo = document.getElementById('folder-info');
+                        const folderDetails = document.getElementById('folder-details');
+                        
+                        folderDetails.innerHTML = `
+                            <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                                <i class="fas fa-folder" style="font-size: 24px; margin-right: 10px; color: #ffd700;"></i>
+                                <strong style="font-size: 16px;">${data.folder_path}</strong>
+                            </div>
+                            <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                                <i class="fas fa-images" style="font-size: 20px; margin-right: 8px; color: #4ecdc4;"></i>
+                                <strong style="font-size: 18px;">Found ${data.total_images} images</strong>
+                            </div>
+                            <small style="opacity: 0.9; font-style: italic;">✨ Use the image browser below to view and restore images one by one</small>
+                        `;
+                        
+                        folderInfo.style.display = 'block';
+                        
+                        // Show image browser
+                        document.getElementById('image-browser').style.display = 'block';
+                        
+                        // Load first image
+                        loadFolderImage(0);
+                        
+                        showNotification(`Found ${data.total_images} images! Use the browser to view them.`);
+                    } else {
+                        showNotification('Error: ' + data.error, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error checking folder:', error);
+                    let errorMessage = 'Error checking folder';
+                    
+                    if (error.message.includes('Folder does not exist')) {
+                        errorMessage = 'Folder not found. Please check the path and try again.';
+                    } else if (error.message.includes('Permission denied')) {
+                        errorMessage = 'Permission denied. Please check folder permissions.';
+                    } else if (error.message.includes('No image files found')) {
+                        errorMessage = 'No image files found. Supported formats: JPG, PNG, WEBP, TIFF, BMP';
+                    } else if (error.message) {
+                        errorMessage = error.message;
+                    }
+                    
+                    showNotification(errorMessage, 'error');
+                }
+            }
+            
+            // Load folder image
+            async function loadFolderImage(index, autoProcess = false) {
+                try {
+                    if (!selectedFolderPath) {
+                        showNotification('No folder selected', 'error');
+                        return;
+                    }
+                    
+                    showNotification('Loading image...', 'success');
+                    
+                    const response = await fetch('/get_folder_image', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            folder_path: selectedFolderPath,
+                            image_index: index
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Update image counter
+                        document.getElementById('image-counter').textContent = 
+                            `Image ${data.current_index + 1} of ${data.total_images}`;
+                        
+                        // Update navigation buttons
+                        document.getElementById('prev-image-btn').disabled = !data.has_previous;
+                        document.getElementById('next-image-btn').disabled = !data.has_next;
+                        
+                        // Load image into results area (original image section)
+                        const originalPlaceholder = document.getElementById('original-placeholder');
+                        const originalImg = document.getElementById('original-img');
+                        
+                        if (originalPlaceholder && originalImg) {
+                            // Hide placeholder and show image
+                            originalPlaceholder.style.display = 'none';
+                            originalImg.style.display = 'block';
+                            originalImg.src = data.image;
+                            originalImg.style.maxWidth = '100%';
+                            originalImg.style.maxHeight = '400px';
+                            originalImg.style.borderRadius = '12px';
+                            originalImg.style.boxShadow = '0 8px 32px rgba(0,0,0,0.1)';
+                        }
+                        
+                        // Set as uploaded image
+                        uploadedImage = data.image;
+                        
+                        // Enable process button
+                        document.getElementById('process-btn').disabled = false;
+                        
+                        // Update filename display
+                        const filenameDisplay = document.querySelector('.filename-display');
+                        if (filenameDisplay) {
+                            filenameDisplay.textContent = data.filename;
+                        }
+                        
+                        showNotification(`Loaded: ${data.filename} (${data.dimensions})`);
+                        
+                        // Auto-process if requested
+                        if (autoProcess) {
+                            setTimeout(() => {
+                                processImage();
+                            }, 500);
+                        }
+                        
+                    } else {
+                        showNotification('Error: ' + data.error, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error loading image:', error);
+                    let errorMessage = 'Error loading image';
+                    
+                    if (error.message.includes('Image index')) {
+                        errorMessage = 'Image index out of range. Please refresh the folder.';
+                    } else if (error.message.includes('Could not load image')) {
+                        errorMessage = 'Could not load image file. File may be corrupted.';
+                    } else if (error.message) {
+                        errorMessage = error.message;
+                    }
+                    
+                    showNotification(errorMessage, 'error');
+                }
+            }
+            
+            // Process folder images
+            async function processFolderImages(folderPath) {
+                const settings = {
+                    denoise_method: selectedMethod,
+                    noise_level: parseInt(sliders.noise.value),
+                    sharpness: parseInt(sliders.sharpness.value),
+                    contrast: parseInt(sliders.contrast.value),
+                    brightness: parseInt(sliders.brightness.value),
+                    saturation: parseInt(sliders.saturation.value),
+                    color_correction: document.getElementById('color-correction').checked
+                };
+                
+                try {
+                    showNotification('Processing folder images... This may take a while.', 'success');
+                    
+                    const response = await fetch('/process_folder', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            folder_path: folderPath,
+                            settings: settings
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showNotification(
+                            `✅ Processed ${data.processed_successfully}/${data.total_images} images successfully! ` +
+                            `Output saved to: ${data.output_folder}`, 
+                            'success'
+                        );
+                        
+                        // Update stats
+                        stats.time.textContent = `${data.total_processing_time}s total`;
+                        stats.noise.textContent = `${Math.round((data.processed_successfully / data.total_images) * 100)}% success`;
+                        stats.psnr.textContent = `${data.processed_successfully} processed`;
+                        stats.quality.textContent = `${data.total_images} total`;
+                        
+                    } else {
+                        showNotification('Error: ' + data.error, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error processing folder:', error);
+                    showNotification('Error processing folder', 'error');
+                }
+            }
+            
+        });
+    </script>
+</body>
+</html>
+
+
